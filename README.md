@@ -11,6 +11,7 @@
 - 第五次作业（递归调用）：`assignment5_fibonacci/`
 - 第六次作业（输出日历）：`assignment6_calendar/`
 - 第七次作业（多模块输出日历）：`assignment7_calendar_multi/`
+- 第八次作业（工资计算）：`assignment8_wage_calc/`
 
 ## 第三次作业
 
@@ -76,5 +77,17 @@ CS:IP、SP 变化。
 - [assignment7_calendar_multi/verification.txt](assignment7_calendar_multi/verification.txt)
 - [assignment7_calendar_multi/docs/calendar-run.png](assignment7_calendar_multi/docs/calendar-run.png)
 - [assignment7_calendar_multi/docs/calltrace.png](assignment7_calendar_multi/docs/calltrace.png)
+
+## 第八次作业
+
+### 工资计算
+
+把 1975—1995 年的收入、雇员数从 data 段写入 16 字节一行的 table 段，
+计算人均收入（32 位除以 16 位，注意 DIV 溢出），再按表格形式打印；
+程序拆成 data / calc / print / main 四个源文件，用 `PUBLIC` / `EXTRN` 互相引用。
+
+- [assignment8_wage_calc/README.md](assignment8_wage_calc/README.md)
+- [assignment8_wage_calc/verification.txt](assignment8_wage_calc/verification.txt)
+- [assignment8_wage_calc/docs/run.png](assignment8_wage_calc/docs/run.png)
 
 
