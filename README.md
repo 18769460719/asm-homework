@@ -91,3 +91,17 @@ CS:IP、SP 变化。
 - [assignment8_wage_calc/docs/run.png](assignment8_wage_calc/docs/run.png)
 
 
+
+## 第九次作业
+
+### 重写溢出中断服务程序（INT 4 / INTO）
+
+在 C 程序里用内联汇编让 30000 + 30000 产生有符号溢出（OF=1），紧接 INTO
+触发 4 号中断；自己写的 INT 4 处理程序打印提示后 IRET 返回，主程序再打印
+结果与 CF/OF/SF/ZF 并恢复原中断向量。程序不用 JO / JNO，由硬件根据 OF
+决定是否进入中断。文档里整理了标志寄存器、实模式中断向量表、除零/溢出在
+硬件层、操作系统层和 C/Java/Python 等语言层的不同处理。
+
+- [assignment9_overflow_isr/README.md](assignment9_overflow_isr/README.md)
+- [assignment9_overflow_isr/verification.txt](assignment9_overflow_isr/verification.txt)
+- [assignment9_overflow_isr/docs/run.png](assignment9_overflow_isr/docs/run.png)

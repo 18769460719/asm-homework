@@ -1,0 +1,71 @@
+作业 9 验证记录
+================
+
+一、环境
+    DOSBox 0.74
+    Turbo C 2.0（TCC.EXE，small 模式）
+    Turbo Assembler 4.1（TC 内联汇编调用）
+    编译：tcc -ms -Ic:\include -Lc:\lib ovf.c
+    链接：TCC 自动调用 TLINK，C0S.OBJ + CS.LIB
+
+二、编译输出（节选）
+    Turbo C  Version 2.0  Copyright (c) 1987, 1988 Borland International
+    ovf.c:
+    Warning ovf.c 61: Restarting compile using assembly in function main
+    Turbo Assembler  Version 4.1 ...
+    Error messages:    None
+    Warning messages:  None
+    Turbo Link  Version 2.0 ...
+    Available memory 390826
+
+    说明：出现 "Restarting compile using assembly" 是正常的——
+    TC 遇到内联汇编时会把整个函数交给 TASM 重新汇编。
+
+三、内联汇编展开与机器码（docs/ovf.lst、docs/ovf_tc.asm）
+    - 30000 送 AX：        mov  ax,30000
+    - 加法：               add  ax,30000
+    - 保存标志：           pushf / pop ax / mov flags,ax
+    - 溢出中断：           00EC  CE        into
+      即 INTO 的机器码为 CE（等价于 OF=1 时执行 INT 4，CD 04）。
+
+四、运行时检查（docs/run.png）
+    1. 原 INT 4 向量
+       old INT 4 vector : 0070:0006
+       读取 0000:0010 处的 4 字节：0070:0006 —— 与 getvect(4) 一致，
+       验证了 INT n 的向量地址 = 0000:(n*4)。
+
+    2. 原处理程序内容
+       old handler bytes: FE 38 2C 00
+       与题目截图的 0070:0008 FE38 ??? [BX+SI]、2C00 SUB AL,00、000C CF IRET
+       对应，说明原 INT 4 只是一段没有实际处理的桩代码。
+
+    3. 安装新向量
+       new INT 4 vector : 01A2:01FA
+       IVT[4] 0000:0010 -> 01A2:01FA
+       向量表内容已指向自己的 handler。
+
+    4. 溢出加法
+       30000 + 30000
+       result = -5536 (0xEA60)
+       FLAGS  = 0x7A86  CF=0  OF=1  SF=1  ZF=0
+       - 0xEA60 = 60000 - 65536 = -5536，说明按有符号数解释已经回绕；
+       - CF=0：无符号 60000 没有超过 65535；
+       - OF=1：有符号溢出，硬件已标记；
+       - SF=1：结果最高位为 1。
+
+    5. INTO 触发
+       [INT 4] overflow caught by my handler (OF was 1)
+       处理程序被调用并打印提示，说明 OF=1 时 INTO 产生了 4 号中断。
+
+    6. 返回与恢复
+       back in main: handler returned, result still -5536
+       old vector restored.
+       handler 用 IRET 返回，主程序继续执行；程序结束前恢复了旧向量。
+
+五、结论
+    1. 加法同时给出 CF 与 OF 两套结论，有符号溢出看 OF。
+    2. INT 4 的向量在 0000:0010，内容为 4 字节（IP、CS）。
+    3. 改写中断向量 = 保存旧向量 + 写入新入口 + 用 IRET 返回 + 恢复旧向量。
+    4. 不用 JO/JNO，改用 INTO 让硬件根据 OF 决定是否进入 4 号中断，验证通过。
+    5. add 与 INTO 之间不能插入 printf 一类会改标志位的代码，否则 OF 被清、中断不触发
+       （第一版程序就是因此显示 "handler did NOT run!"，修正后通过）。

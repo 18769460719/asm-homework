@@ -1,0 +1,891 @@
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 1
+ovf.asm
+
+
+
+      1					     ?debug  S "ovf.c"
+      2	0000			     _TEXT   segment byte public 'CODE'
+      3				     DGROUP  group   _DATA,_BSS
+      4					     assume  cs:_TEXT,ds:DGROUP,ss:DGROUP
+      5	0000			     _TEXT   ends
+      6	0000			     _DATA   segment word public 'DATA'
+      7	0000			     d@	     label   byte
+      8	0000			     d@w     label   word
+      9	0000			     _DATA   ends
+     10	0000			     _BSS    segment word public 'BSS'
+     11	0000			     b@	     label   byte
+     12	0000			     b@w     label   word
+     13					     ?debug  C E99098845D056F76662E63
+     14					     ?debug  C E900101D1112633A5C696E636C7564655C737464696F2E68
+     15					     ?debug  C E900101D1113633A5C696E636C7564655C7374646172672E68
+     16					     ?debug  C E900101D1112633A5C696E636C7564655C636F6E696F2E68
+     17					     ?debug  C E900101D1110633A5C696E636C7564655C646F732E68
+     18	0000			     _BSS    ends
+     19	0000			     _DATA   segment word public 'DATA'
+     20	0000			     _caught label   word
+     21	0000  0000			     dw	     0
+     22	0002			     _flags  label   word
+     23	0002  0000			     dw	     0
+     24	0004			     _result label   word
+     25	0004  0000			     dw	     0
+     26	0006			     _DATA   ends
+     27	0000			     _TEXT   segment byte public 'CODE'
+     28				     ;	     ?debug  L 29
+     29	0000			     _handler	     proc    far
+     30	0000  50			     push    ax
+     31	0001  53			     push    bx
+     32	0002  51			     push    cx
+     33	0003  52			     push    dx
+     34	0004  06			     push    es
+     35	0005  1E			     push    ds
+     36	0006  56			     push    si
+     37	0007  57			     push    di
+     38	0008  55			     push    bp
+     39	0009  BD 0000s			     mov     bp,DGROUP
+     40	000C  8E DD			     mov     ds,bp
+     41				     ;	     ?debug  L 31
+     42	000E  C7 06 0000r 0001		     mov     word ptr DGROUP:_caught,1
+     43				     ;	     ?debug  L 32
+     44	0014  B8 0006r			     mov     ax,offset DGROUP:s@
+     45	0017  50			     push    ax
+     46	0018  E8 0000e			     call    near ptr _cprintf
+     47	001B  59			     pop     cx
+     48	001C			     @1:
+     49				     ;	     ?debug  L 33
+     50	001C  5D			     pop     bp
+     51	001D  5F			     pop     di
+     52	001E  5E			     pop     si
+     53	001F  1F			     pop     ds
+     54	0020  07			     pop     es
+     55	0021  5A			     pop     dx
+     56	0022  59			     pop     cx
+     57	0023  5B			     pop     bx
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 2
+ovf.asm
+
+
+
+     58	0024  58			     pop     ax
+     59	0025  CF			     iret
+     60	0026			     _handler	     endp
+     61				     ;	     ?debug  L 35
+     62	0026			     _main   proc    near
+     63	0026  55			     push    bp
+     64	0027  8B EC			     mov     bp,sp
+     65	0029  83 EC 0C			     sub     sp,12
+     66				     ;	     ?debug  L 39
+     67	002C  E8 0000e			     call    near ptr _clrscr
+     68				     ;	     ?debug  L 40
+     69	002F  B8 003Br			     mov     ax,offset DGROUP:s@+53
+     70	0032  50			     push    ax
+     71	0033  E8 0000e			     call    near ptr _cprintf
+     72	0036  59			     pop     cx
+     73				     ;	     ?debug  L 41
+     74	0037  B8 0057r			     mov     ax,offset DGROUP:s@+81
+     75	003A  50			     push    ax
+     76	003B  E8 0000e			     call    near ptr _cprintf
+     77	003E  59			     pop     cx
+     78				     ;	     ?debug  L 44
+     79	003F  B8 0004			     mov     ax,4
+     80	0042  50			     push    ax
+     81	0043  E8 0000e			     call    near ptr _getvect
+     82	0046  59			     pop     cx
+     83	0047  89 56 FE			     mov     word ptr [bp-2],dx
+     84	004A  89 46 FC			     mov     word ptr [bp-4],ax
+     85				     ;	     ?debug  L 45
+     86	004D  0E			     push    cs
+     87	004E  B8 0000r			     mov     ax,offset _handler
+     88	0051  50			     push    ax
+     89	0052  B8 0004			     mov     ax,4
+     90	0055  50			     push    ax
+     91	0056  E8 0000e			     call    near ptr _setvect
+     92	0059  83 C4 06			     add     sp,6
+     93				     ;	     ?debug  L 46
+     94	005C  FF 76 FE			     push    word ptr [bp-2]
+     95	005F  FF 76 FC			     push    word ptr [bp-4]
+     96	0062  B8 007Er			     mov     ax,offset DGROUP:s@+120
+     97	0065  50			     push    ax
+     98	0066  E8 0000e			     call    near ptr _cprintf
+     99	0069  83 C4 06			     add     sp,6
+    100				     ;	     ?debug  L 47
+    101	006C  0E			     push    cs
+    102	006D  B8 0000r			     mov     ax,offset _handler
+    103	0070  50			     push    ax
+    104	0071  B8 0097r			     mov     ax,offset DGROUP:s@+145
+    105	0074  50			     push    ax
+    106	0075  E8 0000e			     call    near ptr _cprintf
+    107	0078  83 C4 06			     add     sp,6
+    108				     ;	     ?debug  L 51
+    109	007B  C7 46 F6 0000		     mov     word ptr [bp-10],0
+    110	0080  C7 46 F4 0010		     mov     word ptr [bp-12],16
+    111				     ;	     ?debug  L 52
+    112	0085  C4 5E FC			     les     bx,dword ptr [bp-4]
+    113	0088  8C 46 FA			     mov     word ptr [bp-6],es
+    114	008B  89 5E F8			     mov     word ptr [bp-8],bx
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 3
+ovf.asm
+
+
+
+    115				     ;	     ?debug  L 53
+    116	008E  C4 5E F4			     les     bx,dword ptr [bp-12]
+    117	0091  26: FF 37			     push    word ptr es:[bx]
+    118	0094  C4 5E F4			     les     bx,dword ptr [bp-12]
+    119	0097  26: FF 77	02		     push    word ptr es:[bx+2]
+    120	009B  B8 00B0r			     mov     ax,offset DGROUP:s@+170
+    121	009E  50			     push    ax
+    122	009F  E8 0000e			     call    near ptr _cprintf
+    123	00A2  83 C4 06			     add     sp,6
+    124				     ;	     ?debug  L 54
+    125				     ;	     ?debug  L 55
+    126	00A5  C4 5E F8			     les     bx,dword ptr [bp-8]
+    127	00A8  26: 8A 47	03		     mov     al,byte ptr es:[bx+3]
+    128	00AC  B4 00			     mov     ah,0
+    129	00AE  50			     push    ax
+    130	00AF  C4 5E F8			     les     bx,dword ptr [bp-8]
+    131	00B2  26: 8A 47	02		     mov     al,byte ptr es:[bx+2]
+    132	00B6  B4 00			     mov     ah,0
+    133	00B8  50			     push    ax
+    134	00B9  C4 5E F8			     les     bx,dword ptr [bp-8]
+    135	00BC  26: 8A 47	01		     mov     al,byte ptr es:[bx+1]
+    136	00C0  B4 00			     mov     ah,0
+    137	00C2  50			     push    ax
+    138	00C3  C4 5E F8			     les     bx,dword ptr [bp-8]
+    139	00C6  26: 8A 07			     mov     al,byte ptr es:[bx]
+    140	00C9  B4 00			     mov     ah,0
+    141	00CB  50			     push    ax
+    142	00CC  B8 00D0r			     mov     ax,offset DGROUP:s@+202
+    143	00CF  50			     push    ax
+    144	00D0  E8 0000e			     call    near ptr _cprintf
+    145	00D3  83 C4 0A			     add     sp,10
+    146				     ;	     ?debug  L 58
+    147	00D6  B8 00F9r			     mov     ax,offset DGROUP:s@+243
+    148	00D9  50			     push    ax
+    149	00DA  E8 0000e			     call    near ptr _cprintf
+    150	00DD  59			     pop     cx
+    151				     ;	     ?debug  L 61
+    152	00DE  B8 7530			     mov      ax, 30000
+    153				     ;	     ?debug  L 62
+    154	00E1  05 7530			     add      ax, 30000
+    155				     ;	     ?debug  L 63
+    156	00E4  A3 0004r			     mov      DGROUP:_result, ax
+    157				     ;	     ?debug  L 64
+    158	00E7  9C			     pushf
+    159				     ;	     ?debug  L 65
+    160	00E8  58			     pop      ax
+    161				     ;	     ?debug  L 66
+    162	00E9  A3 0002r			     mov      DGROUP:_flags, ax
+    163				     ;	     ?debug  L 67
+    164	00EC  CE			     into
+    165				     ;	     ?debug  L 69
+    166	00ED  FF 36 0004r		     push    word ptr DGROUP:_result
+    167	00F1  FF 36 0004r		     push    word ptr DGROUP:_result
+    168	00F5  B8 012Fr			     mov     ax,offset DGROUP:s@+297
+    169	00F8  50			     push    ax
+    170	00F9  E8 0000e			     call    near ptr _cprintf
+    171	00FC  83 C4 06			     add     sp,6
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 4
+ovf.asm
+
+
+
+    172				     ;	     ?debug  L 70
+    173				     ;	     ?debug  L 75
+    174	00FF  F7 06 0002r 0040		     test    word ptr DGROUP:_flags,64
+    175	0105  74 05			     je	     @6
+    176	0107  B8 0001			     mov     ax,1
+    177	010A  EB 02			     jmp     short @5
+    178	010C			     @6:
+    179	010C  33 C0			     xor     ax,ax
+    180	010E			     @5:
+    181	010E  50			     push    ax
+    182	010F  F7 06 0002r 0080		     test    word ptr DGROUP:_flags,128
+    183	0115  74 05			     je	     @8
+    184	0117  B8 0001			     mov     ax,1
+    185	011A  EB 02			     jmp     short @7
+    186	011C			     @8:
+    187	011C  33 C0			     xor     ax,ax
+    188	011E			     @7:
+    189	011E  50			     push    ax
+    190	011F  F7 06 0002r 0800		     test    word ptr DGROUP:_flags,2048
+    191	0125  74 05			     je	     @10
+    192	0127  B8 0001			     mov     ax,1
+    193	012A  EB 02			     jmp     short @9
+    194	012C			     @10:
+    195	012C  33 C0			     xor     ax,ax
+    196	012E			     @9:
+    197	012E  50			     push    ax
+    198	012F  F7 06 0002r 0001		     test    word ptr DGROUP:_flags,1
+    199	0135  74 05			     je	     @12
+    200	0137  B8 0001			     mov     ax,1
+    201	013A  EB 02			     jmp     short @11
+    202	013C			     @12:
+    203	013C  33 C0			     xor     ax,ax
+    204	013E			     @11:
+    205	013E  50			     push    ax
+    206	013F  FF 36 0002r		     push    word ptr DGROUP:_flags
+    207	0143  B8 0149r			     mov     ax,offset DGROUP:s@+323
+    208	0146  50			     push    ax
+    209	0147  E8 0000e			     call    near ptr _cprintf
+    210	014A  83 C4 0C			     add     sp,12
+    211				     ;	     ?debug  L 77
+    212	014D  83 3E 0000r 00		     cmp     word ptr DGROUP:_caught,0
+    213	0152  74 0F			     je	     @3
+    214				     ;	     ?debug  L 78
+    215	0154  FF 36 0004r		     push    word ptr DGROUP:_result
+    216	0158  B8 0179r			     mov     ax,offset DGROUP:s@+371
+    217	015B  50			     push    ax
+    218	015C  E8 0000e			     call    near ptr _cprintf
+    219	015F  59			     pop     cx
+    220	0160  59			     pop     cx
+    221				     ;	     ?debug  L 78
+    222	0161  EB 08			     jmp     short @4
+    223	0163			     @3:
+    224				     ;	     ?debug  L 80
+    225	0163  B8 01ABr			     mov     ax,offset DGROUP:s@+421
+    226	0166  50			     push    ax
+    227	0167  E8 0000e			     call    near ptr _cprintf
+    228	016A  59			     pop     cx
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 5
+ovf.asm
+
+
+
+    229	016B			     @4:
+    230				     ;	     ?debug  L 83
+    231	016B  FF 76 FE			     push    word ptr [bp-2]
+    232	016E  FF 76 FC			     push    word ptr [bp-4]
+    233	0171  B8 0004			     mov     ax,4
+    234	0174  50			     push    ax
+    235	0175  E8 0000e			     call    near ptr _setvect
+    236	0178  83 C4 06			     add     sp,6
+    237				     ;	     ?debug  L 84
+    238	017B  B8 01D0r			     mov     ax,offset DGROUP:s@+458
+    239	017E  50			     push    ax
+    240	017F  E8 0000e			     call    near ptr _cprintf
+    241	0182  59			     pop     cx
+    242				     ;	     ?debug  L 85
+    243	0183  E8 0000e			     call    near ptr _getch
+    244				     ;	     ?debug  L 86
+    245	0186  33 C0			     xor     ax,ax
+    246	0188  EB 00			     jmp     short @2
+    247	018A			     @2:
+    248				     ;	     ?debug  L 87
+    249	018A  8B E5			     mov     sp,bp
+    250	018C  5D			     pop     bp
+    251	018D  C3			     ret
+    252	018E			     _main   endp
+    253	018E			     _TEXT   ends
+    254					     ?debug  C E9
+    255	0006			     _DATA   segment word public 'DATA'
+    256	0006			     s@	     label   byte
+    257	0006  0D			     db	     13
+    258	0007  0A			     db	     10
+    259	0008  5B			     db	     91
+    260	0009  49			     db	     73
+    261	000A  4E			     db	     78
+    262	000B  54			     db	     84
+    263	000C  20			     db	     32
+    264	000D  34			     db	     52
+    265	000E  5D			     db	     93
+    266	000F  20			     db	     32
+    267	0010  6F			     db	     111
+    268	0011  76			     db	     118
+    269	0012  65			     db	     101
+    270	0013  72			     db	     114
+    271	0014  66			     db	     102
+    272	0015  6C			     db	     108
+    273	0016  6F			     db	     111
+    274	0017  77			     db	     119
+    275	0018  20			     db	     32
+    276	0019  63			     db	     99
+    277	001A  61			     db	     97
+    278	001B  75			     db	     117
+    279	001C  67			     db	     103
+    280	001D  68			     db	     104
+    281	001E  74			     db	     116
+    282	001F  20			     db	     32
+    283	0020  62			     db	     98
+    284	0021  79			     db	     121
+    285	0022  20			     db	     32
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 6
+ovf.asm
+
+
+
+    286	0023  6D			     db	     109
+    287	0024  79			     db	     121
+    288	0025  20			     db	     32
+    289	0026  68			     db	     104
+    290	0027  61			     db	     97
+    291	0028  6E			     db	     110
+    292	0029  64			     db	     100
+    293	002A  6C			     db	     108
+    294	002B  65			     db	     101
+    295	002C  72			     db	     114
+    296	002D  20			     db	     32
+    297	002E  28			     db	     40
+    298	002F  4F			     db	     79
+    299	0030  46			     db	     70
+    300	0031  20			     db	     32
+    301	0032  77			     db	     119
+    302	0033  61			     db	     97
+    303	0034  73			     db	     115
+    304	0035  20			     db	     32
+    305	0036  31			     db	     49
+    306	0037  29			     db	     41
+    307	0038  0D			     db	     13
+    308	0039  0A			     db	     10
+    309	003A  00			     db	     0
+    310	003B  49			     db	     73
+    311	003C  4E			     db	     78
+    312	003D  54			     db	     84
+    313	003E  20			     db	     32
+    314	003F  34			     db	     52
+    315	0040  20			     db	     32
+    316	0041  28			     db	     40
+    317	0042  49			     db	     73
+    318	0043  4E			     db	     78
+    319	0044  54			     db	     84
+    320	0045  4F			     db	     79
+    321	0046  29			     db	     41
+    322	0047  20			     db	     32
+    323	0048  68			     db	     104
+    324	0049  61			     db	     97
+    325	004A  6E			     db	     110
+    326	004B  64			     db	     100
+    327	004C  6C			     db	     108
+    328	004D  65			     db	     101
+    329	004E  72			     db	     114
+    330	004F  20			     db	     32
+    331	0050  64			     db	     100
+    332	0051  65			     db	     101
+    333	0052  6D			     db	     109
+    334	0053  6F			     db	     111
+    335	0054  0D			     db	     13
+    336	0055  0A			     db	     10
+    337	0056  00			     db	     0
+    338	0057  3D			     db	     61
+    339	0058  3D			     db	     61
+    340	0059  3D			     db	     61
+    341	005A  3D			     db	     61
+    342	005B  3D			     db	     61
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 7
+ovf.asm
+
+
+
+    343	005C  3D			     db	     61
+    344	005D  3D			     db	     61
+    345	005E  3D			     db	     61
+    346	005F  3D			     db	     61
+    347	0060  3D			     db	     61
+    348	0061  3D			     db	     61
+    349	0062  3D			     db	     61
+    350	0063  3D			     db	     61
+    351	0064  3D			     db	     61
+    352	0065  3D			     db	     61
+    353	0066  3D			     db	     61
+    354	0067  3D			     db	     61
+    355	0068  3D			     db	     61
+    356	0069  3D			     db	     61
+    357	006A  3D			     db	     61
+    358	006B  3D			     db	     61
+    359	006C  3D			     db	     61
+    360	006D  3D			     db	     61
+    361	006E  3D			     db	     61
+    362	006F  3D			     db	     61
+    363	0070  3D			     db	     61
+    364	0071  3D			     db	     61
+    365	0072  3D			     db	     61
+    366	0073  3D			     db	     61
+    367	0074  3D			     db	     61
+    368	0075  3D			     db	     61
+    369	0076  3D			     db	     61
+    370	0077  3D			     db	     61
+    371	0078  3D			     db	     61
+    372	0079  3D			     db	     61
+    373	007A  3D			     db	     61
+    374	007B  0D			     db	     13
+    375	007C  0A			     db	     10
+    376	007D  00			     db	     0
+    377	007E  6F			     db	     111
+    378	007F  6C			     db	     108
+    379	0080  64			     db	     100
+    380	0081  20			     db	     32
+    381	0082  49			     db	     73
+    382	0083  4E			     db	     78
+    383	0084  54			     db	     84
+    384	0085  20			     db	     32
+    385	0086  34			     db	     52
+    386	0087  20			     db	     32
+    387	0088  76			     db	     118
+    388	0089  65			     db	     101
+    389	008A  63			     db	     99
+    390	008B  74			     db	     116
+    391	008C  6F			     db	     111
+    392	008D  72			     db	     114
+    393	008E  20			     db	     32
+    394	008F  3A			     db	     58
+    395	0090  20			     db	     32
+    396	0091  25			     db	     37
+    397	0092  46			     db	     70
+    398	0093  70			     db	     112
+    399	0094  0D			     db	     13
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 8
+ovf.asm
+
+
+
+    400	0095  0A			     db	     10
+    401	0096  00			     db	     0
+    402	0097  6E			     db	     110
+    403	0098  65			     db	     101
+    404	0099  77			     db	     119
+    405	009A  20			     db	     32
+    406	009B  49			     db	     73
+    407	009C  4E			     db	     78
+    408	009D  54			     db	     84
+    409	009E  20			     db	     32
+    410	009F  34			     db	     52
+    411	00A0  20			     db	     32
+    412	00A1  76			     db	     118
+    413	00A2  65			     db	     101
+    414	00A3  63			     db	     99
+    415	00A4  74			     db	     116
+    416	00A5  6F			     db	     111
+    417	00A6  72			     db	     114
+    418	00A7  20			     db	     32
+    419	00A8  3A			     db	     58
+    420	00A9  20			     db	     32
+    421	00AA  25			     db	     37
+    422	00AB  46			     db	     70
+    423	00AC  70			     db	     112
+    424	00AD  0D			     db	     13
+    425	00AE  0A			     db	     10
+    426	00AF  00			     db	     0
+    427	00B0  49			     db	     73
+    428	00B1  56			     db	     86
+    429	00B2  54			     db	     84
+    430	00B3  5B			     db	     91
+    431	00B4  34			     db	     52
+    432	00B5  5D			     db	     93
+    433	00B6  20			     db	     32
+    434	00B7  30			     db	     48
+    435	00B8  30			     db	     48
+    436	00B9  30			     db	     48
+    437	00BA  30			     db	     48
+    438	00BB  3A			     db	     58
+    439	00BC  30			     db	     48
+    440	00BD  30			     db	     48
+    441	00BE  31			     db	     49
+    442	00BF  30			     db	     48
+    443	00C0  20			     db	     32
+    444	00C1  2D			     db	     45
+    445	00C2  3E			     db	     62
+    446	00C3  20			     db	     32
+    447	00C4  25			     db	     37
+    448	00C5  30			     db	     48
+    449	00C6  34			     db	     52
+    450	00C7  58			     db	     88
+    451	00C8  3A			     db	     58
+    452	00C9  25			     db	     37
+    453	00CA  30			     db	     48
+    454	00CB  34			     db	     52
+    455	00CC  58			     db	     88
+    456	00CD  0D			     db	     13
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 9
+ovf.asm
+
+
+
+    457	00CE  0A			     db	     10
+    458	00CF  00			     db	     0
+    459	00D0  6F			     db	     111
+    460	00D1  6C			     db	     108
+    461	00D2  64			     db	     100
+    462	00D3  20			     db	     32
+    463	00D4  68			     db	     104
+    464	00D5  61			     db	     97
+    465	00D6  6E			     db	     110
+    466	00D7  64			     db	     100
+    467	00D8  6C			     db	     108
+    468	00D9  65			     db	     101
+    469	00DA  72			     db	     114
+    470	00DB  20			     db	     32
+    471	00DC  62			     db	     98
+    472	00DD  79			     db	     121
+    473	00DE  74			     db	     116
+    474	00DF  65			     db	     101
+    475	00E0  73			     db	     115
+    476	00E1  3A			     db	     58
+    477	00E2  20			     db	     32
+    478	00E3  25			     db	     37
+    479	00E4  30			     db	     48
+    480	00E5  32			     db	     50
+    481	00E6  58			     db	     88
+    482	00E7  20			     db	     32
+    483	00E8  25			     db	     37
+    484	00E9  30			     db	     48
+    485	00EA  32			     db	     50
+    486	00EB  58			     db	     88
+    487	00EC  20			     db	     32
+    488	00ED  25			     db	     37
+    489	00EE  30			     db	     48
+    490	00EF  32			     db	     50
+    491	00F0  58			     db	     88
+    492	00F1  20			     db	     32
+    493	00F2  25			     db	     37
+    494	00F3  30			     db	     48
+    495	00F4  32			     db	     50
+    496	00F5  58			     db	     88
+    497	00F6  0D			     db	     13
+    498	00F7  0A			     db	     10
+    499	00F8  00			     db	     0
+    500	00F9  0D			     db	     13
+    501	00FA  0A			     db	     10
+    502	00FB  63			     db	     99
+    503	00FC  6F			     db	     111
+    504	00FD  6D			     db	     109
+    505	00FE  70			     db	     112
+    506	00FF  75			     db	     117
+    507	0100  74			     db	     116
+    508	0101  65			     db	     101
+    509	0102  20			     db	     32
+    510	0103  33			     db	     51
+    511	0104  30			     db	     48
+    512	0105  30			     db	     48
+    513	0106  30			     db	     48
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 10
+ovf.asm
+
+
+
+    514	0107  30			     db	     48
+    515	0108  20			     db	     32
+    516	0109  2B			     db	     43
+    517	010A  20			     db	     32
+    518	010B  33			     db	     51
+    519	010C  30			     db	     48
+    520	010D  30			     db	     48
+    521	010E  30			     db	     48
+    522	010F  30			     db	     48
+    523	0110  20			     db	     32
+    524	0111  28			     db	     40
+    525	0112  73			     db	     115
+    526	0113  69			     db	     105
+    527	0114  67			     db	     103
+    528	0115  6E			     db	     110
+    529	0116  65			     db	     101
+    530	0117  64			     db	     100
+    531	0118  20			     db	     32
+    532	0119  31			     db	     49
+    533	011A  36			     db	     54
+    534	011B  2D			     db	     45
+    535	011C  62			     db	     98
+    536	011D  69			     db	     105
+    537	011E  74			     db	     116
+    538	011F  29			     db	     41
+    539	0120  2C			     db	     44
+    540	0121  20			     db	     32
+    541	0122  74			     db	     116
+    542	0123  68			     db	     104
+    543	0124  65			     db	     101
+    544	0125  6E			     db	     110
+    545	0126  20			     db	     32
+    546	0127  49			     db	     73
+    547	0128  4E			     db	     78
+    548	0129  54			     db	     84
+    549	012A  4F			     db	     79
+    550	012B  3A			     db	     58
+    551	012C  0D			     db	     13
+    552	012D  0A			     db	     10
+    553	012E  00			     db	     0
+    554	012F  20			     db	     32
+    555	0130  20			     db	     32
+    556	0131  72			     db	     114
+    557	0132  65			     db	     101
+    558	0133  73			     db	     115
+    559	0134  75			     db	     117
+    560	0135  6C			     db	     108
+    561	0136  74			     db	     116
+    562	0137  20			     db	     32
+    563	0138  3D			     db	     61
+    564	0139  20			     db	     32
+    565	013A  25			     db	     37
+    566	013B  64			     db	     100
+    567	013C  20			     db	     32
+    568	013D  20			     db	     32
+    569	013E  28			     db	     40
+    570	013F  30			     db	     48
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 11
+ovf.asm
+
+
+
+    571	0140  78			     db	     120
+    572	0141  25			     db	     37
+    573	0142  30			     db	     48
+    574	0143  34			     db	     52
+    575	0144  58			     db	     88
+    576	0145  29			     db	     41
+    577	0146  0D			     db	     13
+    578	0147  0A			     db	     10
+    579	0148  00			     db	     0
+    580	0149  20			     db	     32
+    581	014A  20			     db	     32
+    582	014B  46			     db	     70
+    583	014C  4C			     db	     76
+    584	014D  41			     db	     65
+    585	014E  47			     db	     71
+    586	014F  53			     db	     83
+    587	0150  20			     db	     32
+    588	0151  20			     db	     32
+    589	0152  3D			     db	     61
+    590	0153  20			     db	     32
+    591	0154  30			     db	     48
+    592	0155  78			     db	     120
+    593	0156  25			     db	     37
+    594	0157  30			     db	     48
+    595	0158  34			     db	     52
+    596	0159  58			     db	     88
+    597	015A  20			     db	     32
+    598	015B  20			     db	     32
+    599	015C  43			     db	     67
+    600	015D  46			     db	     70
+    601	015E  3D			     db	     61
+    602	015F  25			     db	     37
+    603	0160  64			     db	     100
+    604	0161  20			     db	     32
+    605	0162  20			     db	     32
+    606	0163  4F			     db	     79
+    607	0164  46			     db	     70
+    608	0165  3D			     db	     61
+    609	0166  25			     db	     37
+    610	0167  64			     db	     100
+    611	0168  20			     db	     32
+    612	0169  20			     db	     32
+    613	016A  53			     db	     83
+    614	016B  46			     db	     70
+    615	016C  3D			     db	     61
+    616	016D  25			     db	     37
+    617	016E  64			     db	     100
+    618	016F  20			     db	     32
+    619	0170  20			     db	     32
+    620	0171  5A			     db	     90
+    621	0172  46			     db	     70
+    622	0173  3D			     db	     61
+    623	0174  25			     db	     37
+    624	0175  64			     db	     100
+    625	0176  0D			     db	     13
+    626	0177  0A			     db	     10
+    627	0178  00			     db	     0
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 12
+ovf.asm
+
+
+
+    628	0179  62			     db	     98
+    629	017A  61			     db	     97
+    630	017B  63			     db	     99
+    631	017C  6B			     db	     107
+    632	017D  20			     db	     32
+    633	017E  69			     db	     105
+    634	017F  6E			     db	     110
+    635	0180  20			     db	     32
+    636	0181  6D			     db	     109
+    637	0182  61			     db	     97
+    638	0183  69			     db	     105
+    639	0184  6E			     db	     110
+    640	0185  3A			     db	     58
+    641	0186  20			     db	     32
+    642	0187  68			     db	     104
+    643	0188  61			     db	     97
+    644	0189  6E			     db	     110
+    645	018A  64			     db	     100
+    646	018B  6C			     db	     108
+    647	018C  65			     db	     101
+    648	018D  72			     db	     114
+    649	018E  20			     db	     32
+    650	018F  72			     db	     114
+    651	0190  65			     db	     101
+    652	0191  74			     db	     116
+    653	0192  75			     db	     117
+    654	0193  72			     db	     114
+    655	0194  6E			     db	     110
+    656	0195  65			     db	     101
+    657	0196  64			     db	     100
+    658	0197  2C			     db	     44
+    659	0198  20			     db	     32
+    660	0199  72			     db	     114
+    661	019A  65			     db	     101
+    662	019B  73			     db	     115
+    663	019C  75			     db	     117
+    664	019D  6C			     db	     108
+    665	019E  74			     db	     116
+    666	019F  20			     db	     32
+    667	01A0  73			     db	     115
+    668	01A1  74			     db	     116
+    669	01A2  69			     db	     105
+    670	01A3  6C			     db	     108
+    671	01A4  6C			     db	     108
+    672	01A5  20			     db	     32
+    673	01A6  25			     db	     37
+    674	01A7  64			     db	     100
+    675	01A8  0D			     db	     13
+    676	01A9  0A			     db	     10
+    677	01AA  00			     db	     0
+    678	01AB  62			     db	     98
+    679	01AC  61			     db	     97
+    680	01AD  63			     db	     99
+    681	01AE  6B			     db	     107
+    682	01AF  20			     db	     32
+    683	01B0  69			     db	     105
+    684	01B1  6E			     db	     110
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 13
+ovf.asm
+
+
+
+    685	01B2  20			     db	     32
+    686	01B3  6D			     db	     109
+    687	01B4  61			     db	     97
+    688	01B5  69			     db	     105
+    689	01B6  6E			     db	     110
+    690	01B7  3A			     db	     58
+    691	01B8  20			     db	     32
+    692	01B9  68			     db	     104
+    693	01BA  61			     db	     97
+    694	01BB  6E			     db	     110
+    695	01BC  64			     db	     100
+    696	01BD  6C			     db	     108
+    697	01BE  65			     db	     101
+    698	01BF  72			     db	     114
+    699	01C0  20			     db	     32
+    700	01C1  64			     db	     100
+    701	01C2  69			     db	     105
+    702	01C3  64			     db	     100
+    703	01C4  20			     db	     32
+    704	01C5  4E			     db	     78
+    705	01C6  4F			     db	     79
+    706	01C7  54			     db	     84
+    707	01C8  20			     db	     32
+    708	01C9  72			     db	     114
+    709	01CA  75			     db	     117
+    710	01CB  6E			     db	     110
+    711	01CC  21			     db	     33
+    712	01CD  0D			     db	     13
+    713	01CE  0A			     db	     10
+    714	01CF  00			     db	     0
+    715	01D0  0D			     db	     13
+    716	01D1  0A			     db	     10
+    717	01D2  6F			     db	     111
+    718	01D3  6C			     db	     108
+    719	01D4  64			     db	     100
+    720	01D5  20			     db	     32
+    721	01D6  76			     db	     118
+    722	01D7  65			     db	     101
+    723	01D8  63			     db	     99
+    724	01D9  74			     db	     116
+    725	01DA  6F			     db	     111
+    726	01DB  72			     db	     114
+    727	01DC  20			     db	     32
+    728	01DD  72			     db	     114
+    729	01DE  65			     db	     101
+    730	01DF  73			     db	     115
+    731	01E0  74			     db	     116
+    732	01E1  6F			     db	     111
+    733	01E2  72			     db	     114
+    734	01E3  65			     db	     101
+    735	01E4  64			     db	     100
+    736	01E5  2E			     db	     46
+    737	01E6  20			     db	     32
+    738	01E7  70			     db	     112
+    739	01E8  72			     db	     114
+    740	01E9  65			     db	     101
+    741	01EA  73			     db	     115
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 14
+ovf.asm
+
+
+
+    742	01EB  73			     db	     115
+    743	01EC  20			     db	     32
+    744	01ED  61			     db	     97
+    745	01EE  6E			     db	     110
+    746	01EF  79			     db	     121
+    747	01F0  20			     db	     32
+    748	01F1  6B			     db	     107
+    749	01F2  65			     db	     101
+    750	01F3  79			     db	     121
+    751	01F4  2E			     db	     46
+    752	01F5  2E			     db	     46
+    753	01F6  2E			     db	     46
+    754	01F7  0D			     db	     13
+    755	01F8  0A			     db	     10
+    756	01F9  00			     db	     0
+    757	01FA			     _DATA   ends
+    758	018E			     _TEXT   segment byte public 'CODE'
+    759					     extrn   _setvect:near
+    760					     extrn   _getvect:near
+    761					     extrn   _clrscr:near
+    762					     extrn   _cprintf:near
+    763					     extrn   _getch:near
+    764	018E			     _TEXT   ends
+    765					     public  _handler
+    766					     public  _result
+    767					     public  _caught
+    768					     public  _flags
+    769					     public  _main
+    770					     end
+Turbo Assembler	 Version 4.1	    12/04/26 19:06:04	    Page 15
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "12/04/26"
+??FILENAME			  Text	 "ovf	  "
+??TIME				  Text	 "19:06:03"
+??VERSION			  Number 040A
+@1				  Near	 _TEXT:001C
+@10				  Near	 _TEXT:012C
+@11				  Near	 _TEXT:013E
+@12				  Near	 _TEXT:013C
+@2				  Near	 _TEXT:018A
+@3				  Near	 _TEXT:0163
+@4				  Near	 _TEXT:016B
+@5				  Near	 _TEXT:010E
+@6				  Near	 _TEXT:010C
+@7				  Near	 _TEXT:011E
+@8				  Near	 _TEXT:011C
+@9				  Near	 _TEXT:012E
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@FILENAME			  Text	 OVF
+@WORDSIZE			  Text	 2
+B@				  Byte	 _BSS:0000
+B@W				  Word	 _BSS:0000
+D@				  Byte	 _DATA:0000
+D@W				  Word	 _DATA:0000
+S@				  Byte	 _DATA:0006
+_CAUGHT				  Word	 _DATA:0000
+_CLRSCR				  Near	 _TEXT:---- Extern
+_CPRINTF			  Near	 _TEXT:---- Extern
+_FLAGS				  Word	 _DATA:0002
+_GETCH				  Near	 _TEXT:---- Extern
+_GETVECT			  Near	 _TEXT:---- Extern
+_HANDLER			  Far	 _TEXT:0000
+_MAIN				  Near	 _TEXT:0026
+_RESULT				  Word	 _DATA:0004
+_SETVECT			  Near	 _TEXT:---- Extern
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  _BSS				  16  0000 Word	  Public  BSS
+  _DATA				  16  01FA Word	  Public  DATA
+_TEXT				  16  018E Byte	  Public  CODE
+
