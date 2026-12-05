@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# DOS 工具链（MASM/TC）要求 CRLF：不要做换行转换
+*.asm -text
+*.inc -text
+*.c   -text
